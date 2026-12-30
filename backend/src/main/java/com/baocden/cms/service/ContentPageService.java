@@ -7,8 +7,10 @@ import com.baocden.cms.entity.ContentPage;
 import com.baocden.cms.exception.BadRequestException;
 import com.baocden.cms.exception.ResourceNotFoundException;
 import com.baocden.cms.repository.ContentPageRepository;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +29,28 @@ public class ContentPageService {
         return contentPageRepository.findFirstByNameIgnoreCase("home")
                 .map(home -> home.getChildren().stream()
                         .filter(c -> !c.isExcludeFromMenu())
-                        .map(this::toSummaryDto)
+                        .map(child -> {
+                            // Home is self-parented in seed data; include it as a leaf menu item without recursing
+                            if (child.getContentPageId().equals(home.getContentPageId())) {
+                                return new ContentPageSummaryDto(
+                                        child.getContentPageId(),
+                                        child.getName(),
+                                        child.getNameZh(),
+                                        child.getNameZhHans(),
+                                        child.getSortOrder(),
+                                        child.getPageType(),
+                                        child.isExcludeFromMenu(),
+                                        home.getContentPageId(),
+                                        List.of());
+                            }
+                            Set<UUID> visited = new HashSet<>();
+                            visited.add(home.getContentPageId());
+                            return toSummaryDto(child, visited);
+                        })
                         .toList())
                 .orElseGet(() -> contentPageRepository.findByParentIsNullAndExcludeFromMenuFalseOrderBySortOrderAsc()
                         .stream()
-                        .map(this::toSummaryDto)
+                        .map(p -> toSummaryDto(p, new HashSet<>()))
                         .toList());
     }
 
@@ -101,10 +120,11 @@ public class ContentPageService {
         }
     }
 
-    private ContentPageSummaryDto toSummaryDto(ContentPage page) {
+    private ContentPageSummaryDto toSummaryDto(ContentPage page, Set<UUID> visited) {
+        visited.add(page.getContentPageId());
         List<ContentPageSummaryDto> children = page.getChildren().stream()
-                .filter(c -> !c.isExcludeFromMenu())
-                .map(this::toSummaryDto)
+                .filter(c -> !c.isExcludeFromMenu() && !visited.contains(c.getContentPageId()))
+                .map(c -> toSummaryDto(c, new HashSet<>(visited)))
                 .toList();
         return new ContentPageSummaryDto(
                 page.getContentPageId(),
