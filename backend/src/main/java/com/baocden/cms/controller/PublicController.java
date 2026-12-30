@@ -2,6 +2,8 @@ package com.baocden.cms.controller;
 
 import com.baocden.cms.dto.ContentPageDtos.ContentPageDetailDto;
 import com.baocden.cms.dto.ContentPageDtos.ContentPageSummaryDto;
+import com.baocden.cms.dto.EmailDtos.NewsletterSubscribeRequest;
+import com.baocden.cms.dto.EmailDtos.NewsletterSubscribeResponse;
 import com.baocden.cms.dto.EventDtos.EventDto;
 import com.baocden.cms.dto.EventDtos.EventSignupDto;
 import com.baocden.cms.dto.EventDtos.EventSignupRequest;
@@ -9,6 +11,7 @@ import com.baocden.cms.dto.PhotoDtos.PhotoCategoryDto;
 import com.baocden.cms.dto.PhotoDtos.PhotoGalleryItemDto;
 import com.baocden.cms.service.ContentPageService;
 import com.baocden.cms.service.EventService;
+import com.baocden.cms.service.NewsletterService;
 import com.baocden.cms.service.PhotoGalleryService;
 import com.baocden.cms.service.UiTranslationService;
 import jakarta.validation.Valid;
@@ -33,16 +36,19 @@ public class PublicController {
     private final EventService eventService;
     private final PhotoGalleryService photoGalleryService;
     private final UiTranslationService uiTranslationService;
+    private final NewsletterService newsletterService;
 
     public PublicController(
             ContentPageService contentPageService,
             EventService eventService,
             PhotoGalleryService photoGalleryService,
-            UiTranslationService uiTranslationService) {
+            UiTranslationService uiTranslationService,
+            NewsletterService newsletterService) {
         this.contentPageService = contentPageService;
         this.eventService = eventService;
         this.photoGalleryService = photoGalleryService;
         this.uiTranslationService = uiTranslationService;
+        this.newsletterService = newsletterService;
     }
 
     @GetMapping("/pages/menu")
@@ -96,5 +102,11 @@ public class PublicController {
     @GetMapping("/translations")
     public Map<String, String> getTranslations(@RequestParam(defaultValue = "en") String lang) {
         return uiTranslationService.getTranslationMap(lang);
+    }
+
+    @PostMapping("/newsletter/subscribe")
+    @ResponseStatus(HttpStatus.CREATED)
+    public NewsletterSubscribeResponse subscribeNewsletter(@Valid @RequestBody NewsletterSubscribeRequest request) {
+        return newsletterService.subscribe(request);
     }
 }

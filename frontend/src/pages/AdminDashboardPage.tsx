@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { ContentPageDetail } from '../types/cms';
 
 export function AdminDashboardPage() {
-  const { admin, loading } = useAuth();
+  const { admin, loading, logout } = useAuth();
   const [pages, setPages] = useState<ContentPageDetail[]>([]);
   const [name, setName] = useState('');
   const [nameZh, setNameZh] = useState('');
@@ -19,7 +19,7 @@ export function AdminDashboardPage() {
       .catch(() => setPages([]));
   }, [admin]);
 
-  if (loading) return <div className="page-container"><p>載入中...</p></div>;
+  if (loading) return <div className="admin-shell"><p>載入中...</p></div>;
   if (!admin) return <Navigate to="/admin/login" replace />;
 
   async function handleCreatePage(e: FormEvent) {
@@ -52,41 +52,47 @@ export function AdminDashboardPage() {
   }
 
   return (
-    <div className="page-container">
-      <div className="card">
-        <h1>管理後台</h1>
-        <p className="muted">
-          目前登入：{admin.username}（權限：{admin.permissions.join(', ')}）
-        </p>
+    <div className="admin-shell">
+      <div className="admin-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h2 className="mb-1">管理後台</h2>
+          <p className="text-muted mb-0">
+            目前登入：{admin.username}（權限：{admin.permissions.join(', ')}）
+          </p>
+        </div>
+        <div className="d-flex gap-2">
+          <Link to="/" className="btn btn-outline-secondary">查看前台</Link>
+          <button type="button" className="btn btn-outline-danger" onClick={logout}>登出</button>
+        </div>
       </div>
 
-      <div className="card">
-        <h2>新增內容頁面</h2>
-        <form onSubmit={handleCreatePage} className="form">
-          <label>
-            英文名稱（例如 home）
-            <input value={name} onChange={(e) => setName(e.target.value)} required />
-          </label>
-          <label>
-            繁體中文名稱
-            <input value={nameZh} onChange={(e) => setNameZh(e.target.value)} required />
-          </label>
-          <label>
-            頁面內容
-            <textarea rows={4} value={contentZh} onChange={(e) => setContentZh(e.target.value)} />
-          </label>
-          {status && <p className="muted">{status}</p>}
-          <button type="submit" className="btn-primary">建立頁面</button>
+      <div className="admin-card">
+        <h3>新增內容頁面</h3>
+        <form onSubmit={handleCreatePage}>
+          <div className="mb-3">
+            <label className="form-label">英文名稱</label>
+            <input className="form-control" value={name} onChange={(e) => setName(e.target.value)} required />
+          </div>
+          <div className="mb-3">
+            <label className="form-label">繁體中文名稱</label>
+            <input className="form-control" value={nameZh} onChange={(e) => setNameZh(e.target.value)} required />
+          </div>
+          <div className="mb-3">
+            <label className="form-label">頁面內容 (HTML)</label>
+            <textarea className="form-control" rows={4} value={contentZh} onChange={(e) => setContentZh(e.target.value)} />
+          </div>
+          {status && <p className="text-success">{status}</p>}
+          <button type="submit" className="btn btn-dark">建立頁面</button>
         </form>
       </div>
 
-      <div className="card">
-        <h2>現有頁面 ({pages.length})</h2>
-        <ul className="list">
+      <div className="admin-card">
+        <h3>現有頁面 ({pages.length})</h3>
+        <ul className="list-group">
           {pages.map((p) => (
-            <li key={p.contentPageId} className="list-item">
+            <li key={p.contentPageId} className="list-group-item d-flex justify-content-between">
               <span>{p.nameZh || p.name}</span>
-              <small className="muted">{p.name}</small>
+              <small className="text-muted">{p.name}</small>
             </li>
           ))}
         </ul>

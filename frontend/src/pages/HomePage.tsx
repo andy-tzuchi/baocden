@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../api/client';
+import { PublicLayout } from '../components/PublicLayout';
 import { useLanguage } from '../context/LanguageContext';
 import type { ContentPageDetail, EventItem } from '../types/cms';
 
@@ -20,44 +21,34 @@ export function HomePage() {
       })
       .catch(() => {
         setPage(null);
-        setError('尚無頁面資料，請先登入管理後台新增內容頁面。');
+        setError('Unable to load page content.');
       });
 
-    apiRequest<EventItem[]>('/api/public/events/upcoming')
-      .then((events) => setUpcomingEvents(events.slice(0, 3)))
-      .catch(() => setUpcomingEvents([]));
+    if (!id) {
+      apiRequest<EventItem[]>('/api/public/events/upcoming')
+        .then((events) => setUpcomingEvents(events.slice(0, 3)))
+        .catch(() => setUpcomingEvents([]));
+    } else {
+      setUpcomingEvents([]);
+    }
   }, [id]);
 
-  return (
-    <div className="page-container">
-      <section className="card">
-        {page ? (
-          <>
-            <h1>{pick(page.name, page.nameZh, page.nameZhHans)}</h1>
-            <div className="content-body">
-              {pick(page.contentEn, page.contentZh, page.contentZhHans)}
-            </div>
-          </>
-        ) : (
-          <p className="muted">{error ?? '載入中...'}</p>
-        )}
-      </section>
+  const pageTitle = page ? pick(page.name, page.nameZh, page.nameZhHans) : 'Home';
+  const htmlContent = page ? pick(page.contentEn, page.contentZh, page.contentZhHans) : '';
 
-      <section className="card">
-        <h2>{pick('Upcoming Events', '近期活動', '近期活动')}</h2>
-        {upcomingEvents.length === 0 ? (
-          <p className="muted">{pick('No upcoming events.', '目前尚無近期活動。', '目前尚无近期活动。')}</p>
+  return (
+    <PublicLayout
+      pageTitle={pageTitle}
+      isHomePage={!id}
+      upcomingEvents={upcomingEvents}
+    >
+      <div className="text-center">
+        {page ? (
+          <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
         ) : (
-          <ul className="list">
-            {upcomingEvents.map((ev) => (
-              <li key={ev.eventId} className="list-item">
-                <strong>{pick(ev.eventName, ev.eventNameZh, ev.eventNameZhHans)}</strong>
-                <span className="muted">{new Date(ev.eventDate).toLocaleString()}</span>
-              </li>
-            ))}
-          </ul>
+          <p>{error ?? 'Loading...'}</p>
         )}
-      </section>
-    </div>
+      </div>
+    </PublicLayout>
   );
 }

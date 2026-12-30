@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function AdminLoginPage() {
@@ -25,34 +25,39 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="page-container">
-      <div className="card auth-card">
-        <h1>管理員登入</h1>
-        <form onSubmit={handleSubmit} className="form">
-          <label>
-            帳號
+    <div className="admin-shell">
+      <div className="admin-card" style={{ maxWidth: '420px', margin: '3rem auto' }}>
+        <h2 className="mb-3">管理員登入</h2>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label className="form-label">帳號</label>
             <input
               type="text"
+              className="form-control"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
               autoComplete="username"
             />
-          </label>
-          <label>
-            密碼
+          </div>
+          <div className="mb-3">
+            <label className="form-label">密碼</label>
             <input
               type="password"
+              className="form-control"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
             />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? '登入中...' : '登入'}
-          </button>
+          </div>
+          {error && <p className="text-danger">{error}</p>}
+          <div className="d-flex justify-content-between align-items-center">
+            <button type="submit" className="btn btn-dark" disabled={submitting}>
+              {submitting ? '登入中...' : '登入'}
+            </button>
+            <Link to="/">返回首頁</Link>
+          </div>
         </form>
       </div>
     </div>

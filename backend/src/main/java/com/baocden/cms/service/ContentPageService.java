@@ -24,10 +24,15 @@ public class ContentPageService {
 
     @Transactional(readOnly = true)
     public List<ContentPageSummaryDto> getPublicMenuTree() {
-        return contentPageRepository.findByParentIsNullAndExcludeFromMenuFalseOrderBySortOrderAsc()
-                .stream()
-                .map(this::toSummaryDto)
-                .toList();
+        return contentPageRepository.findFirstByNameIgnoreCase("home")
+                .map(home -> home.getChildren().stream()
+                        .filter(c -> !c.isExcludeFromMenu())
+                        .map(this::toSummaryDto)
+                        .toList())
+                .orElseGet(() -> contentPageRepository.findByParentIsNullAndExcludeFromMenuFalseOrderBySortOrderAsc()
+                        .stream()
+                        .map(this::toSummaryDto)
+                        .toList());
     }
 
     @Transactional(readOnly = true)

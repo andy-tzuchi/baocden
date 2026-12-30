@@ -1,4 +1,4 @@
-export type LangCode = 'en' | 'zh-TW' | 'zh-CN';
+export type LangCode = 'en' | 'zh' | 'zh-Hans';
 
 export interface ContentPageSummary {
   contentPageId: string;

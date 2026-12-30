@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
+import { PublicLayout } from '../components/PublicLayout';
 import { useLanguage } from '../context/LanguageContext';
 import type { PhotoCategory, PhotoGalleryItem } from '../types/cms';
 
@@ -23,13 +24,14 @@ export function GalleryPage() {
   }, [selectedCategory]);
 
   return (
-    <div className="page-container">
-      <div className="toolbar">
-        <h1>{pick('Photo Gallery', '相簿', '相册')}</h1>
+    <PublicLayout pageTitle={pick('Photo Gallery', '相簿', '相册')}>
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2>{pick('Photo Gallery', '相簿', '相册')}</h2>
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="lang-select"
+          className="form-select"
+          style={{ maxWidth: '280px' }}
         >
           <option value="">{pick('All Categories', '所有分類', '所有分类')}</option>
           {categories.map((c) => (
@@ -41,20 +43,27 @@ export function GalleryPage() {
       </div>
 
       {photos.length === 0 ? (
-        <div className="card">
-          <p className="muted">{pick('No photos yet.', '尚無相片資料。', '尚无相片资料。')}</p>
-        </div>
+        <p>{pick('No photos yet.', '尚無相片資料。', '尚无相片资料。')}</p>
       ) : (
-        <div className="grid">
+        <div className="row g-4">
           {photos.map((photo) => (
-            <article key={photo.id} className="card">
-              <h3>{photo.title}</h3>
-              <p className="muted">{photo.description}</p>
-              <small className="muted">{photo.imageFileName}</small>
-            </article>
+            <div key={photo.id} className="col-md-4">
+              <div className="card h-100">
+                <img
+                  src={photo.imageFileName}
+                  alt={photo.title}
+                  className="card-img-top"
+                  style={{ objectFit: 'cover', height: '220px' }}
+                />
+                <div className="card-body">
+                  <h5 className="card-title">{photo.title}</h5>
+                  <p className="card-text">{photo.description}</p>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       )}
-    </div>
+    </PublicLayout>
   );
 }

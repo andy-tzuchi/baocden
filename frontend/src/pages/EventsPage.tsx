@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client';
+import { PublicLayout } from '../components/PublicLayout';
 import { useLanguage } from '../context/LanguageContext';
 import type { EventItem } from '../types/cms';
 
 export function EventsPage() {
-  const { pick } = useLanguage();
+  const { pick, t } = useLanguage();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,44 +20,65 @@ export function EventsPage() {
   }, [tab]);
 
   return (
-    <div className="page-container">
-      <div className="toolbar">
-        <h1>{pick('Events', '活動列表', '活动列表')}</h1>
-        <div className="tab-group">
+    <PublicLayout pageTitle={t('CalendarEventTitle', pick('Calendar', '活動行事曆', '活动日历'))}>
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2>
+          {tab === 'upcoming'
+            ? pick('Upcoming Events', '近期活動', '近期活动')
+            : pick('Past Events', '過去活動', '过去活动')}
+        </h2>
+        <div className="d-flex gap-2">
           <button
             type="button"
-            className={tab === 'upcoming' ? 'btn-primary' : 'btn-secondary'}
+            className={tab === 'upcoming' ? 'button style1' : 'button style2'}
             onClick={() => setTab('upcoming')}
           >
             {pick('Upcoming', '近期活動', '近期活动')}
           </button>
           <button
             type="button"
-            className={tab === 'past' ? 'btn-primary' : 'btn-secondary'}
+            className={tab === 'past' ? 'button style1' : 'button style2'}
             onClick={() => setTab('past')}
           >
-            {pick('Past', '過去活動', '过去活动')}
+            {pick('Past Events', '過去活動', '过去活动')}
           </button>
         </div>
       </div>
 
       {loading ? (
-        <p className="muted">載入中...</p>
+        <p>Loading...</p>
       ) : events.length === 0 ? (
-        <div className="card">
-          <p className="muted">{pick('No events found.', '目前沒有符合條件的活動。', '目前没有符合条件的活动。')}</p>
-        </div>
+        <p>{pick('No events found.', '目前沒有活動。', '目前没有活动。')}</p>
       ) : (
-        <div className="grid">
+        <div className="row g-4">
           {events.map((ev) => (
-            <article key={ev.eventId} className="card">
-              <h2>{pick(ev.eventName, ev.eventNameZh, ev.eventNameZhHans)}</h2>
-              <p className="muted">{new Date(ev.eventDate).toLocaleString()}</p>
-              <p>{pick(ev.eventDescription, ev.eventDescriptionZh, ev.eventDescriptionZhHans)}</p>
-            </article>
+            <div key={ev.eventId} className="col-md-6">
+              <div className="p-4 border rounded bg-light h-100">
+                <h3>
+                  <Link to={`/events/${ev.eventId}`}>
+                    {pick(ev.eventName, ev.eventNameZh, ev.eventNameZhHans)}
+                  </Link>
+                </h3>
+                <p className="text-muted">{new Date(ev.eventDate).toLocaleString()}</p>
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: pick(
+                      ev.eventDescription,
+                      ev.eventDescriptionZh,
+                      ev.eventDescriptionZhHans
+                    ),
+                  }}
+                />
+                <div className="mt-3">
+                  <Link to={`/events/${ev.eventId}`} className="button style1">
+                    {t('LearnMoreText', 'Learn More')}
+                  </Link>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       )}
-    </div>
+    </PublicLayout>
   );
 }
