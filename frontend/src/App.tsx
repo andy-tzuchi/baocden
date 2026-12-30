@@ -8,6 +8,7 @@ import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsPage } from './pages/EventsPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
+import { SiteMapPage } from './pages/SiteMapPage';
 
 export function App() {
   return (
@@ -21,6 +22,7 @@ export function App() {
             <Route path="/events/:id" element={<EventDetailsPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/donate" element={<DonatePage />} />
+            <Route path="/sitemap" element={<SiteMapPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Routes>

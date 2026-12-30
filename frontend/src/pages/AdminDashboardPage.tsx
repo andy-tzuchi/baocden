@@ -9,6 +9,7 @@ export function AdminDashboardPage() {
   const [pages, setPages] = useState<ContentPageDetail[]>([]);
   const [name, setName] = useState('');
   const [nameZh, setNameZh] = useState('');
+  const [parentId, setParentId] = useState<string>('');
   const [contentZh, setContentZh] = useState('');
   const [status, setStatus] = useState<string | null>(null);
 
@@ -38,12 +39,13 @@ export function AdminDashboardPage() {
           excludeFromMenu: false,
           sortOrder: pages.length,
           pageType: 0,
-          parentId: null,
+          parentId: parentId || null,
         }),
       });
       setPages((prev) => [...prev, created]);
       setName('');
       setNameZh('');
+      setParentId('');
       setContentZh('');
       setStatus('已新增頁面');
     } catch (err) {
@@ -76,6 +78,17 @@ export function AdminDashboardPage() {
           <div className="mb-3">
             <label className="form-label">繁體中文名稱</label>
             <input className="form-control" value={nameZh} onChange={(e) => setNameZh(e.target.value)} required />
+          </div>
+          <div className="mb-3">
+            <label className="form-label">上層頁面（選填）</label>
+            <select className="form-select" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+              <option value="">無（最上層）</option>
+              {pages.map((p) => (
+                <option key={p.contentPageId} value={p.contentPageId}>
+                  {p.nameZh || p.name} ({p.name})
+                </option>
+              ))}
+            </select>
           </div>
           <div className="mb-3">
             <label className="form-label">頁面內容 (HTML)</label>

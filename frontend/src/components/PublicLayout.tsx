@@ -357,6 +357,9 @@ export function PublicLayout({
             <ul>
               <li>&copy; copyright Buddhist Association of Colorado {new Date().getFullYear()}</li>
               <li>
+                <Link to="/sitemap">{pick('Site Map', '網站地圖', '网站地图')}</Link>
+              </li>
+              <li>
                 <Link to="/admin/login">Admin</Link>
               </li>
             </ul>
