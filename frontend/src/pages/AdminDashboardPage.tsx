@@ -62,7 +62,9 @@ export function AdminDashboardPage() {
             目前登入：{admin.username}（權限：{admin.permissions.join(', ')}）
           </p>
         </div>
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
+          <Link to="/admin/sitemap" className="btn btn-dark">選單與網站地圖管理</Link>
+          <Link to="/sitemap" className="btn btn-outline-secondary">前台 Site Map</Link>
           <Link to="/" className="btn btn-outline-secondary">查看前台</Link>
           <button type="button" className="btn btn-outline-danger" onClick={logout}>登出</button>
         </div>

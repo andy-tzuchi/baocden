@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/pages")
-@PreAuthorize("hasAuthority('PERM_PAGES')")
+@PreAuthorize("hasAuthority('PERM_PAGES') or hasAuthority('PERM_CONTENT_PAGE_ORDER')")
 public class AdminContentPageController {
 
     private final ContentPageService service;

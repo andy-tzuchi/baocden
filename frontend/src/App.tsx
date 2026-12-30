@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
+import { AdminSiteMapPage } from './pages/AdminSiteMapPage';
 import { DonatePage } from './pages/DonatePage';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsPage } from './pages/EventsPage';
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/sitemap" element={<SiteMapPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/sitemap" element={<AdminSiteMapPage />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>
